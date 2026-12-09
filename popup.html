@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Pinbox</title><link rel="stylesheet" href="theme.css">
+<style>
+body{width:300px;padding:16px}
+h1{font-size:15px;font-weight:700;letter-spacing:-.01em;margin:0}
+.head{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.mark{width:30px;height:30px;flex:none;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:#fff}
+.mark svg{width:16px;height:16px}
+.actions{display:flex;gap:8px}
+#saveBtn,#dashBtn{flex:1;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px}
+#saveBtn svg{width:16px;height:16px;flex:none}
+#saveBtn:disabled{opacity:.5;cursor:default}
+#dashBtn{background:#fff;border:1px solid var(--line);font-weight:600;color:#44403C}
+#dashBtn:hover{background:var(--paper)}
+#dashBtn:focus-visible,#saveBtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#saveResult{margin-top:10px}
+#saveResult:empty{margin:0}
+</style></head><body>
+<div class="head">
+  <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6l2.5 4h-11L9 9z"/><path d="M12 13v8"/></svg></div>
+  <h1>Pinbox</h1>
+</div>
+<div class="actions">
+  <button class="btn" id="saveBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6l2.5 4h-11L9 9z"/><path d="M12 13v8"/></svg><span id="saveLabel">Mark</span></button>
+  <button id="dashBtn">Open organiser</button>
+</div>
+<div id="saveResult"></div>
+<script src="lib/lib.js"></script><script src="popup.js"></script>
+</body></html>

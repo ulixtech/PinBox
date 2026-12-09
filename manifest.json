@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Pinbox — Smart Bookmark Organizer",
+  "short_name": "Pinbox",
+  "version": "1.0.0",
+  "description": "Pin any page. AI files it into folders, tags it and writes a one-line summary, so you can find it again. Works with OpenRouter, OpenAI, or offline rules.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Pinbox — save & find bookmarks",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "lib/lib.js",
+        "widget.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "options.html",
+  "permissions": [
+    "bookmarks",
+    "storage",
+    "contextMenus",
+    "activeTab",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://openrouter.ai/*",
+    "https://api.openai.com/*"
+  ],
+  "commands": {
+    "save-current-page": {
+      "suggested_key": {
+        "default": "Alt+S"
+      },
+      "description": "Bookmark & categorize current page with Pinbox"
+    }
+  }
+}

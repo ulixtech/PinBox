@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Pinbox Settings</title><link rel="stylesheet" href="theme.css">
+<style>
+body{padding:28px;max-width:640px;margin:0 auto}
+label{display:block;font-weight:600;margin:18px 0 5px}
+input[type=text],input[type=password],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.theme-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.theme-swatch{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12.5px;font-weight:600;color:#44403C;cursor:pointer}
+.theme-swatch:hover{background:var(--paper)}
+.theme-swatch.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-ring)}
+.theme-swatch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.theme-dot{width:14px;height:14px;border-radius:999px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+</style></head><body>
+<h1 style="margin:0">Pinbox Settings</h1>
+<div class="muted">Your key is stored only on this device (chrome.storage.local), never synced or bundled by Pinbox. It is sent to the selected provider only for requests you initiate.</div>
+
+<label for="provider">AI provider</label>
+<select id="provider">
+  <option value="openrouter">OpenRouter — Default</option>
+  <option value="openai">OpenAI</option>
+</select>
+
+<label for="key" id="keyLabel">OpenRouter API key</label>
+<input type="password" id="key" placeholder="sk-or-v1-…" autocomplete="off">
+<div class="hint" id="keyHint">Get one free at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. Leave blank to use offline rules only.</div>
+<div style="margin-top:6px"><button class="btn-soft" id="toggleKey" type="button">Show key</button>
+<button class="btn-soft" id="testBtn" type="button">Test key &amp; model</button></div>
+
+<label for="model">Model</label>
+<select id="model"></select>
+<div style="margin-top:6px"><button class="btn-soft" id="fetchModels" type="button">Fetch models from API</button></div>
+<div class="hint"><code>openrouter/free</code> auto-picks a free model. Paid fast models (Gemini Flash, GPT-4o-mini) cost a fraction of a cent per bookmark.</div>
+
+<label><input type="checkbox" id="shareAi"> Allow sending bookmark title, URL, and optional page description to the selected AI provider for classification</label>
+<div class="hint">Off by default. With sharing off, Pinbox uses local rules. Excluded domains never send bookmark details.</div>
+<label for="excludedDomains">Never send these domains to the AI provider (comma or newline separated)</label>
+<textarea id="excludedDomains" rows="2" placeholder="intranet.example.com&#10;*.private.example"></textarea>
+<label><input type="checkbox" id="auto"> Auto-classify new browser bookmarks as they are created</label>
+
+<label><input type="checkbox" id="widget"> Show the floating pin button on websites (top-right corner, click to save the page)</label>
+
+<label><input type="checkbox" id="sound"> Play a short sound on updates (saves, sync, errors)</label>
+
+<label>Theme</label>
+<div class="theme-row" id="themes"></div>
+
+<label for="cats">Your categories (one per line or comma-separated, optional)</label>
+<textarea id="cats" rows="4" placeholder="UI / Design&#10;Development&#10;Client Work"></textarea>
+<div class="hint">These are offered to the AI first. It can still invent a specific folder when nothing fits.</div>
+
+<div style="margin-top:22px;display:flex;gap:8px;align-items:center">
+  <button class="btn" id="saveBtn">Save settings</button>
+  <span id="status"></span>
+</div>
+<script src="lib/lib.js"></script><script src="options.js"></script>
+</body></html>

@@ -1,0 +1,401 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Pinbox — Organizer</title><link rel="stylesheet" href="theme.css">
+<style>
+.layout{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);padding:22px 16px 16px;background:#fff;position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+aside nav{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;margin:0 -6px;padding:0 6px;scrollbar-width:thin;scrollbar-color:#D8CDB8 transparent}
+aside nav::-webkit-scrollbar{width:6px}
+aside nav::-webkit-scrollbar-thumb{background:#D8CDB8;border-radius:999px}
+aside nav::-webkit-scrollbar-track{background:transparent}
+.brand{display:flex;gap:11px;align-items:center;margin-bottom:22px}
+.brand .mark{width:36px;height:36px;flex:none;border-radius:6px;background:var(--accent);display:grid;place-items:center;box-shadow:0 4px 10px var(--accent-ring)}
+.brand .mark svg{width:19px;height:19px}
+aside h1{font-size:16px;font-weight:700;letter-spacing:-.01em;margin:0;line-height:1.2}
+.brand #stats{font-size:12px;margin-top:1px}
+.side-label{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:20px 8px 8px}
+.side-label:first-of-type{margin-top:2px}
+.catbtn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:7px 10px;margin:1px 0;font-size:13.5px;font-weight:500;color:#44403C;position:relative}
+.catbtn>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catbtn .pinbtn{flex:none;width:22px;height:22px;margin-left:auto;display:grid;place-items:center;border-radius:4px;color:#A8A29E;cursor:pointer;opacity:0;transition:opacity .15s ease,color .15s ease,background .15s ease}
+.catbtn .pinbtn svg{width:13px;height:13px}
+.catbtn:hover .pinbtn,.catbtn:focus-within .pinbtn{opacity:1}
+.catbtn .pinbtn:hover{background:var(--accent-soft);color:var(--accent-text)}
+.catbtn .pinbtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.catbtn .pinbtn.pinned{opacity:1;color:var(--accent)}
+.catbtn .pinbtn.pinned svg *{fill:currentColor}
+@media (hover:none){.catbtn .pinbtn{opacity:.5}}
+.catbtn>span:last-child:empty{display:none}
+.catbtn>span:last-child{flex:none;min-width:25px;text-align:center;background:#F0EBE0;color:var(--muted);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;border-radius:999px;padding:2px 7px}
+.catbtn:hover{background:var(--paper)}
+.catbtn.active{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.catbtn.active>span:last-child{background:var(--accent);color:#fff}
+.side-bottom{margin-top:auto}
+.catbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+aside button:disabled{opacity:.55;cursor:wait}
+.side-btn{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:7px 10px;font-size:13px;font-weight:500;color:#44403C}
+.side-btn svg{width:16px;height:16px;flex:none}
+.side-btn:hover{background:var(--paper)}
+.side-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#importBtn{color:var(--accent-text);font-weight:600}
+#importBtn:hover{background:var(--accent-soft)}
+main{padding:28px 24px 56px;max-width:920px;width:100%;justify-self:center}
+.feed-head{margin-bottom:6px}
+#viewTitle{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+#viewSub{font-size:13.5px;margin-top:4px}
+.toolbar{position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 14px;padding:10px 0;background:rgba(251,249,244,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.searchbox{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:0 12px;height:38px;transition:border-color .15s ease,box-shadow .15s ease}
+.searchbox svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.searchbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.search{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:13.5px;color:var(--ink)}
+.search::placeholder{color:#A8A29E}
+.toolbar select{height:38px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13px;font-weight:500;color:#44403C}
+.toolbar select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#reclassifyBtn{height:38px;display:inline-flex;align-items:center;gap:7px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13px;font-weight:600;color:var(--accent-text)}
+#reclassifyBtn svg{width:15px;height:15px}
+#reclassifyBtn:hover{background:var(--accent-soft);border-color:var(--accent-border)}
+#reclassifyBtn:disabled{opacity:.55;cursor:wait}
+#status{margin-bottom:4px}
+#status:empty{margin:0}
+#status .ok,#status .err{border-radius:6px;padding:9px 13px;font-size:13px;font-weight:500;margin-bottom:12px}
+#status .ok{background:var(--accent-soft);color:var(--accent-text)}
+#status .err{background:#FDECEC;color:var(--danger)}
+#status .btn-soft.small{margin-left:6px;vertical-align:baseline}
+.folder{margin:30px 0 6px}
+.folder:first-child{margin-top:6px}
+.folder>h2{font-size:15px;font-weight:700;letter-spacing:-.01em;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.folder>h2>span:last-child{font-size:11px;font-weight:600;color:var(--muted);background:#F0EBE0;border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 10px;display:flex;gap:13px;box-shadow:0 1px 2px rgba(28,25,23,.04);transition:opacity .18s ease,transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.card:hover{border-color:#D8CDB8;box-shadow:0 4px 14px rgba(28,25,23,.07);transform:translateY(-1px)}
+.card.busy{opacity:.55;pointer-events:none}
+.card.busy .actions button,.card.busy .actions select{pointer-events:none}
+.favicon-tile{width:38px;height:38px;flex:none;border-radius:6px;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.favicon-tile img{width:20px;height:20px}
+.card-main{flex:1;min-width:0}
+.card a.title{color:var(--ink);font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.35;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card a.title:hover{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.card a.title:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.card .meta{font-size:12px;margin-top:3px;font-variant-numeric:tabular-nums}
+.card .summary{font-size:13px;line-height:1.5;color:#57534E;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.card .tags .tag{background:var(--paper);border:1px solid var(--line);font-size:11.5px;font-weight:500;padding:3px 9px}
+.card .actions{margin-left:auto;display:flex;gap:6px;align-items:flex-start;flex-shrink:0}
+.card .actions select{height:34px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12.5px;font-weight:500;color:#44403C;max-width:150px}
+.card .actions button{background:transparent;border:1px solid transparent;font-weight:600;color:#78716C;height:34px;padding:0 9px;border-radius:6px;white-space:nowrap}
+.card:hover .actions button,.card:focus-within .actions button,.card.busy .actions button{background:#fff;border-color:var(--line);color:#44403C}
+.card:hover .actions .btn-danger,.card:focus-within .actions .btn-danger{color:var(--danger)}
+.card .actions .btn-soft:hover{background:var(--paper);color:var(--accent-text)}
+.card .actions .btn-danger:hover{background:#FDECEC;border-color:#F5C6C6}
+.card .actions button:disabled{opacity:.65}
+.card .actions select:focus-visible,.card .actions button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.small{font-size:12px;padding:4px 9px}
+.modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(28,25,23,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px}
+/* Results modal must sit above Settings, which can be open when a check finishes. */
+#deadModal{z-index:56}
+.modal-backdrop[hidden]{display:none!important}
+.modal{background:#fff;border:1px solid var(--line);border-radius:8px;width:min(560px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:22px 24px;box-shadow:0 24px 60px rgba(28,25,23,.2)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-head h2{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:0}
+.modal-close{width:32px;height:32px;flex:none;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}
+.modal-close:hover{background:var(--paper);color:var(--ink)}
+.modal-close svg{width:17px;height:17px}
+.modal-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.modal-sub{font-size:12.5px;line-height:1.55;margin-top:6px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 0}
+.tab{background:transparent;border:0;border-bottom:2px solid transparent;padding:9px 12px;margin-bottom:-1px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-radius:4px 4px 0 0}
+.tab:hover{color:var(--ink);background:var(--paper)}
+.tab.active{color:var(--accent-text);border-bottom-color:var(--accent)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tab-panel{padding-top:2px}
+.tab-panel[hidden]{display:none}
+.theme-preview{margin-top:14px;border:1px solid var(--line);border-radius:6px;padding:14px;background:var(--paper)}
+.tp-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tp-btn{background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:7px 14px;font-size:13px;font-weight:600}
+.tp-pill{background:var(--accent-soft);color:var(--accent-text);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.tp-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+.action-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.action-row{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:6px;padding:11px 13px;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.action-row:hover{background:var(--paper);border-color:var(--accent-border)}
+.action-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.action-row:disabled{opacity:.55;cursor:wait}
+.action-ico{width:30px;height:30px;flex:none;border-radius:6px;background:var(--accent-soft);color:var(--accent-text);display:grid;place-items:center}
+.action-ico svg{width:16px;height:16px}
+.action-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.action-title{font-size:13px;font-weight:600;color:var(--ink)}
+.action-desc{font-size:12px;color:var(--muted);line-height:1.45}
+.ctx-menu{position:fixed;z-index:70;min-width:218px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 2px rgba(28,25,23,.06),0 4px 10px rgba(28,25,23,.08);padding:5px}
+.ctx-menu[hidden]{display:none}
+.ctx-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:0;border-radius:4px;padding:7px 9px;font-size:13px;font-weight:500;color:#44403C;cursor:pointer}
+.ctx-item:hover{background:var(--paper)}
+.ctx-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ctx-ico{width:15px;height:15px;flex:none;display:grid;place-items:center;color:var(--muted)}
+.ctx-ico svg{width:15px;height:15px}
+.ctx-item.danger{color:var(--danger)}
+.ctx-item.danger .ctx-ico{color:var(--danger)}
+.ctx-item.danger:hover{background:#FDECEC}
+.ctx-sep{height:1px;background:var(--line);margin:5px 4px}
+.f-label{display:block;font-size:13px;font-weight:600;margin:18px 0 5px;color:var(--ink)}
+.f-input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13.5px;color:var(--ink)}
+.f-input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-ring)}
+.f-hint{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+.f-hint a{color:var(--accent)}
+.f-check{display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500;line-height:1.45;margin:16px 0 0;cursor:pointer}
+.f-check input{margin-top:2px;accent-color:var(--accent)}
+.f-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.f-row .btn-soft{border:1px solid var(--line);background:#fff;font-weight:600}
+.f-row .btn-soft:hover{background:var(--paper)}
+.modal-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.modal-actions{display:flex;gap:8px;margin-left:auto}
+.modal-actions .btn-soft{border:1px solid var(--line);background:#fff;font-weight:600}
+.modal-actions .btn-soft:hover{background:var(--paper)}
+.modal-actions button{height:38px;padding:0 16px;border-radius:6px}
+.theme-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.theme-swatch{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12.5px;font-weight:600;color:#44403C;cursor:pointer}
+.theme-swatch:hover{background:var(--paper)}
+.theme-swatch.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-ring)}
+.theme-swatch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.theme-dot{width:14px;height:14px;border-radius:999px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.ai-badge{display:inline-block;background:var(--info-soft);color:var(--info);font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:1px 6px;border-radius:4px;vertical-align:1px}
+.dbg-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.dbg-badge[hidden]{display:none}
+#debugPanel{position:fixed;left:0;right:0;bottom:0;z-index:40;height:238px;background:#171412;color:#E7E5E4;border-top:1px solid #44403C;display:flex;flex-direction:column;box-shadow:0 -12px 32px rgba(28,25,23,.25)}
+#debugPanel[hidden]{display:none}
+.dbg-head{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid #292524}
+.dbg-head strong{font-size:13px}
+.dbg-head select{height:28px;padding:0 8px;border:1px solid #44403C;border-radius:4px;background:#292524;color:#E7E5E4;font-size:12px}
+.dbg-head button{height:28px;padding:0 10px;border:1px solid #44403C;border-radius:4px;background:#292524;color:#E7E5E4;font-size:12px;font-weight:600;cursor:pointer}
+.dbg-head button:hover{background:#44403C}
+.dbg-head .spacer{flex:1}
+#dbgList{flex:1;overflow:auto;padding:8px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5}
+.dbg-row{display:flex;gap:10px;padding:3px 0;border-bottom:1px solid #292524;align-items:baseline}
+.dbg-time{color:#78716C;flex:none}
+.dbg-lvl{flex:none;font-weight:700;font-size:10.5px;letter-spacing:.04em;padding:1px 6px;border-radius:3px}
+.dbg-lvl.error{background:#450A0A;color:#FCA5A5}
+.dbg-lvl.warn{background:#451A03;color:#FCD34D}
+.dbg-msg{color:#E7E5E4;word-break:break-word}
+.dbg-empty{color:#78716C;padding:16px 0}
+.dead-list{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:2px 14px;margin-top:14px;background:#fff}
+.dead-item{padding:9px 0;border-bottom:1px solid #F0EBE0}
+.dead-item:last-child{border-bottom:0}
+.dead-title{font-size:13px;font-weight:600;color:var(--ink)}
+.dead-meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.dead-note{background:#FFFBEB;border:1px solid #FDE68A;border-radius:6px;padding:11px 13px;font-size:12.5px;line-height:1.55;color:#92400E;margin-top:14px}
+#empty{border:1.5px dashed #D8CDB8;border-radius:8px;padding:48px 28px;text-align:center;background:#fff}
+#empty .empty-mark{width:52px;height:52px;margin:0 auto 14px;border-radius:8px;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted)}
+#empty .empty-mark svg{width:24px;height:24px}
+#empty .empty-title{font-size:16px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
+#empty .muted{font-size:13.5px;max-width:420px;margin:0 auto;line-height:1.55}
+@media(max-width:760px){.layout{grid-template-columns:1fr}aside{position:static;height:auto;overflow:visible}aside nav{flex:none;overflow:visible}
+.brand{margin-bottom:6px}.side-bottom{margin-top:18px}
+main{padding:20px 16px 40px;justify-self:stretch}#viewTitle{font-size:22px}
+.card{flex-wrap:wrap}.card .actions{margin-left:52px;flex-wrap:wrap}}
+</style></head><body>
+<div class="layout">
+  <aside>
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M6.5 3.5h11V21L12 16.9 6.5 21z"/></svg></div>
+      <div>
+        <h1>Pinbox</h1>
+        <div class="muted" id="stats">—</div>
+      </div>
+    </div>
+
+    <div class="side-label">Library</div>
+    <nav aria-label="Categories">
+      <button class="catbtn active" data-cat=""><span>All bookmarks</span><span class="muted" id="allCount"></span></button>
+      <div id="catList"></div>
+    </nav>
+
+    <div class="side-bottom">
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 8px 10px">
+      <button class="side-btn" id="settingsLink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span>Settings</span></button>
+      <button class="side-btn" id="debugBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l4 3-4 3M13 15h4"/></svg><span>Debugger</span><span id="dbgCount" class="dbg-badge" hidden>0</span></button>
+    </div>
+  </aside>
+
+  <main>
+    <header class="feed-head">
+      <div id="viewTitle">All bookmarks</div>
+      <div class="muted" id="viewSub">Folder-wise view of everything Pinbox has filed.</div>
+    </header>
+    <div class="toolbar">
+      <label class="searchbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input class="search" id="search" type="search" placeholder="Search title, tag, site, summary…" aria-label="Search">
+      </label>
+      <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A–Z</option><option value="cat">By category</option></select>
+      <button id="reclassifyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Re-classify visible with AI</span></button>
+    </div>
+    <div id="status" aria-live="polite"></div>
+    <div id="results"></div>
+    <div id="empty" style="display:none">
+      <div class="empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6.5 3.5h11V21L12 16.9 6.5 21z"/></svg></div>
+      <div class="empty-title">Nothing here yet</div>
+      <div class="muted">Bookmark a page with the toolbar button or Alt+S, or import them from Settings → Library.</div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="deadModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deadTitle">
+    <div class="modal-head">
+      <h2 id="deadTitle">Dead links found</h2>
+      <button type="button" class="modal-close" id="deadClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+    <div class="dead-note"><strong>Disclaimer:</strong> these pages couldn't be reached when checked just now. A site can be temporarily down, slow, or blocking automated checks, so unreachable doesn't always mean gone forever. Removing only deletes the Pinbox entry — your browser bookmark stays put. You can undo right after removing.</div>
+    <div class="dead-list" id="deadList"></div>
+    <div class="modal-foot">
+      <span id="deadCount" class="muted" aria-live="polite"></span>
+      <span class="modal-actions">
+        <button class="btn-soft" id="deadKeep" type="button">Keep all</button>
+        <button class="btn" id="deadRemove" type="button">Remove dead links</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="ctx-menu" id="catMenu" hidden role="menu" aria-label="Folder actions"></div>
+
+<div class="modal-backdrop" id="renameModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="renameTitle" style="width:min(420px,100%)">
+    <div class="modal-head">
+      <h2 id="renameTitle">Rename folder</h2>
+      <button type="button" class="modal-close" id="renameClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+    <label class="f-label" for="renameInput">Folder name</label>
+    <input class="f-input" id="renameInput" type="text" maxlength="60" autocomplete="off">
+    <div class="f-hint" id="renameHint"></div>
+    <div class="modal-foot">
+      <span class="modal-actions">
+        <button class="btn-soft" id="renameCancel" type="button">Cancel</button>
+        <button class="btn" id="renameSave" type="button">Rename</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<div id="debugPanel" hidden>
+  <div class="dbg-head">
+    <strong>Debugger</strong>
+    <span class="muted" id="dbgVersion" style="color:#A8A29E"></span>
+    <span class="muted" id="dbgCountText" style="color:#A8A29E"></span>
+    <span class="spacer"></span>
+    <select id="dbgFilter" aria-label="Filter log level"><option value="all">All</option><option value="error">Errors</option><option value="warn">Warnings</option></select>
+    <button type="button" id="dbgCopy">Copy</button>
+    <button type="button" id="dbgClear">Clear</button>
+    <button type="button" id="dbgClose" aria-label="Close debugger">×</button>
+  </div>
+  <div id="dbgList"><div class="dbg-empty">No errors or warnings captured yet.</div></div>
+</div>
+
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h2 id="settingsTitle">Settings</h2>
+      <button type="button" class="modal-close" id="settingsClose" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Settings sections">
+      <button type="button" class="tab active" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="true">AI</button>
+      <button type="button" class="tab" role="tab" id="tab-library" aria-controls="panel-library" aria-selected="false" tabindex="-1">Library</button>
+      <button type="button" class="tab" role="tab" id="tab-behavior" aria-controls="panel-behavior" aria-selected="false" tabindex="-1">Behavior</button>
+      <button type="button" class="tab" role="tab" id="tab-appearance" aria-controls="panel-appearance" aria-selected="false" tabindex="-1">Appearance</button>
+      <button type="button" class="tab" role="tab" id="tab-categories" aria-controls="panel-categories" aria-selected="false" tabindex="-1">Categories</button>
+    </div>
+
+    <div class="tab-panel" id="panel-ai" role="tabpanel" aria-labelledby="tab-ai">
+      <p class="muted modal-sub">Your key is stored only on this device (chrome.storage.local). It is sent only to the provider you pick, never synced, never bundled.</p>
+
+      <label class="f-label" for="setProvider">AI provider</label>
+      <select class="f-input" id="setProvider">
+        <option value="openrouter">OpenRouter — Default</option>
+        <option value="openai">OpenAI</option>
+      </select>
+
+      <label class="f-label" for="setKey" id="setKeyLabel">OpenRouter API key</label>
+      <input class="f-input" type="password" id="setKey" placeholder="sk-or-v1-…" autocomplete="off">
+      <div class="f-hint" id="setKeyHint">Get one free at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. Leave blank to use offline rules only.</div>
+      <div class="f-row">
+        <button class="btn-soft small" id="setToggleKey" type="button">Show key</button>
+        <button class="btn-soft small" id="setTest" type="button">Test key &amp; model</button>
+      </div>
+
+      <label class="f-label" for="setModel">Model</label>
+      <select class="f-input" id="setModel"></select>
+      <div class="f-row"><button class="btn-soft small" id="setFetchModels" type="button">Fetch models from API</button></div>
+      <div class="f-hint"><code>openrouter/free</code> auto-picks a free model. Paid fast models (Gemini Flash, GPT-4o-mini) cost a fraction of a cent per bookmark.</div>
+    </div>
+
+    <div class="tab-panel" id="panel-library" role="tabpanel" aria-labelledby="tab-library" hidden>
+      <p class="muted modal-sub">Bulk operations on the whole library. Long jobs keep running if you close this window and report progress in the bottom-right corner.</p>
+      <div class="action-list">
+        <button type="button" class="action-row" id="importBtn">
+          <span class="action-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+          <span class="action-body">
+            <span class="action-title">Import &amp; classify bookmarks</span>
+            <span class="action-desc">Scan the bookmarks already in your browser and file them with AI.</span>
+          </span>
+        </button>
+        <button type="button" class="action-row" id="syncBtn">
+          <span class="action-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
+          <span class="action-body">
+            <span class="action-title">Sync to browser folders</span>
+            <span class="action-desc">Create a real folder per category under your Bookmarks Bar.</span>
+          </span>
+        </button>
+        <button type="button" class="action-row" id="exportBtn">
+          <span class="action-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14V3m0 0L8 7m4-4l4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+          <span class="action-body">
+            <span class="action-title">Export library (JSON)</span>
+            <span class="action-desc">Download every entry with its category, tags and summary.</span>
+          </span>
+        </button>
+        <button type="button" class="action-row" id="deadBtn">
+          <span class="action-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><path d="M8 12h8"/></svg></span>
+          <span class="action-body">
+            <span class="action-title" id="deadLabel">Check dead links</span>
+            <span class="action-desc">Probe every saved URL and review the ones that no longer respond.</span>
+          </span>
+        </button>
+      </div>
+      <div class="muted" id="libStatus" aria-live="polite" style="margin-top:12px"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-behavior" role="tabpanel" aria-labelledby="tab-behavior" hidden>
+      <label class="f-check"><input type="checkbox" id="setShareAi"> Allow sending bookmark title, URL, and optional page description to the selected AI provider for classification</label>
+      <div class="f-hint">Off by default. With sharing off, Pinbox uses local rules. Excluded domains never send bookmark details.</div>
+      <label class="f-label" for="setExcludedDomains">Never send these domains to the AI provider (comma or newline separated)</label>
+      <textarea class="f-input" id="setExcludedDomains" rows="3" placeholder="intranet.example.com&#10;*.private.example"></textarea>
+      <label class="f-check"><input type="checkbox" id="setAuto"> Auto-classify new browser bookmarks as they are created</label>
+      <label class="f-check"><input type="checkbox" id="setWidget"> Show the floating pin button on websites (right edge, click to save the page)</label>
+      <label class="f-check"><input type="checkbox" id="setSound"> Play a short sound on updates (saves, sync, errors)</label>
+    </div>
+
+    <div class="tab-panel" id="panel-appearance" role="tabpanel" aria-labelledby="tab-appearance" hidden>
+      <label class="f-label">Theme</label>
+      <div class="theme-row" id="setThemes"></div>
+      <div class="theme-preview">
+        <div class="tp-row">
+          <span class="tp-btn">Mark</span>
+          <span class="tp-pill">News</span>
+          <span class="ai-badge">AI</span>
+        </div>
+        <div class="tp-note">Accent, soft fill and the AI badge follow the theme. Changes apply instantly across the organizer, popup and pin widget.</div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panel-categories" role="tabpanel" aria-labelledby="tab-categories" hidden>
+      <label class="f-label" for="setCats">Your categories (one per line or comma-separated, optional)</label>
+      <textarea class="f-input" id="setCats" rows="6" placeholder="UI / Design&#10;Development&#10;Client Work"></textarea>
+      <div class="f-hint">These are offered to the AI first. It can still invent a specific folder when nothing fits.</div>
+    </div>
+
+    <div class="modal-foot">
+      <span id="setStatus" class="muted" aria-live="polite"></span>
+      <span class="modal-actions">
+        <button class="btn-soft" id="setCancel" type="button">Cancel</button>
+        <button class="btn" id="setSave" type="button">Save settings</button>
+      </span>
+    </div>
+  </div>
+</div>
+<script src="lib/lib.js"></script><script src="dashboard.js"></script>
+</body></html>

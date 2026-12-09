@@ -1,0 +1,14 @@
+# AI / agent tooling — not part of the extension
+.agents/
+.claude/
+.commandcode/
+.dsh/
+agent/
+skills-lock.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
